@@ -1,20 +1,248 @@
-import { CheckSquare } from 'lucide-react';
+"use client";
+
+import { useState, useEffect } from 'react';
+import { Briefcase, Building2, MapPin, ExternalLink, Trash2, CheckCircle, Clock, Search, BookmarkCheck, FileText } from 'lucide-react';
+
+interface SavedJob {
+  id: string;
+  user_id: string;
+  job_id: string;
+  status: string;
+  notes: string | null;
+  created_at: string;
+  job_title: string;
+  job_company: string;
+  job_location: string;
+  job_url: string;
+  job_source_id: string;
+  job_is_remote: boolean;
+}
+
+const STATUS_OPTIONS = [
+  { id: 'saved', label: 'Saved', color: 'bg-amber-100 text-amber-800 border-amber-300' },
+  { id: 'applied', label: 'Applied', color: 'bg-blue-100 text-blue-800 border-blue-300' },
+  { id: 'interviewing', label: 'Interviewing', color: 'bg-purple-100 text-purple-800 border-purple-300' },
+  { id: 'offered', label: 'Offered', color: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+  { id: 'rejected', label: 'Rejected', color: 'bg-rose-100 text-rose-800 border-rose-300' },
+];
 
 export default function ApplicationsPage() {
+  const [savedJobs, setSavedJobs] = useState<SavedJob[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+
+  useEffect(() => {
+    fetchSavedJobs();
+  }, []);
+
+  const fetchSavedJobs = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('http://localhost:8000/api/v1/saved-jobs');
+      const data = await res.json();
+      if (data.items) {
+        setSavedJobs(data.items);
+      }
+    } catch (e) {
+      console.error("Failed to fetch saved jobs:", e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleUpdateStatus = async (id: string, newStatus: string) => {
+    try {
+      const res = await fetch(`http://localhost:8000/api/v1/saved-jobs/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
+      });
+      if (res.ok) {
+        setSavedJobs(prev => prev.map(job => job.id === id ? { ...job, status: newStatus } : job));
+      }
+    } catch (e) {
+      console.error("Failed to update status:", e);
+    }
+  };
+
+  const handleDeleteSavedJob = async (id: string) => {
+    try {
+      const res = await fetch(`http://localhost:8000/api/v1/saved-jobs/${id}`, {
+        method: 'DELETE'
+      });
+      if (res.ok) {
+        setSavedJobs(prev => prev.filter(job => job.id !== id));
+      }
+    } catch (e) {
+      console.error("Failed to delete saved job:", e);
+    }
+  };
+
+  const filteredJobs = savedJobs.filter(job => {
+    if (statusFilter !== 'ALL' && job.status !== statusFilter) return false;
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      const titleMatch = (job.job_title || '').toLowerCase().includes(q);
+      const companyMatch = (job.job_company || '').toLowerCase().includes(q);
+      if (!titleMatch && !companyMatch) return false;
+    }
+    return true;
+  });
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Application Tracker</h1>
-        <p className="text-sm text-slate-500">Track job application statuses, interviews, and offers</p>
+    <div className="space-y-6 max-w-7xl mx-auto">
+      {/* Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Saved Jobs & Application Tracker</h1>
+          <p className="text-sm text-slate-500">Manage saved matched jobs, track application statuses, and access quick apply links</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-200">
+            {savedJobs.length} Total Saved
+          </span>
+        </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 p-12 text-center shadow-sm">
-        <CheckSquare className="w-12 h-12 text-slate-400 mx-auto mb-3" />
-        <h3 className="text-base font-semibold text-slate-800">No Applications Tracked Yet</h3>
-        <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-          When you mark jobs as applied from the Dashboard or Matches view, they will be organized here.
-        </p>
+      {/* Filter Row */}
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200 shadow-xs">
+        <div className="relative flex-1 w-full">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search saved jobs by title or company..."
+            className="w-full pl-9 pr-4 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 text-slate-700"
+          />
+        </div>
+
+        <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto">
+          <button
+            onClick={() => setStatusFilter('ALL')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
+              statusFilter === 'ALL'
+                ? 'bg-slate-900 text-white shadow-xs'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`}
+          >
+            All Statuses
+          </button>
+          {STATUS_OPTIONS.map(opt => (
+            <button
+              key={opt.id}
+              onClick={() => setStatusFilter(opt.id)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
+                statusFilter === opt.id
+                  ? 'bg-slate-900 text-white shadow-xs'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
       </div>
+
+      {/* Content */}
+      {loading ? (
+        <div className="bg-white rounded-xl border border-slate-200 p-12 text-center text-slate-400 text-sm">
+          Loading saved jobs...
+        </div>
+      ) : filteredJobs.length === 0 ? (
+        <div className="bg-white rounded-xl border border-slate-200 p-12 text-center shadow-sm space-y-3">
+          <BookmarkCheck className="w-12 h-12 text-slate-300 mx-auto" />
+          <h3 className="text-base font-semibold text-slate-800">No Saved Jobs Found</h3>
+          <p className="text-xs text-slate-500 max-w-sm mx-auto">
+            {savedJobs.length === 0 
+              ? "You haven't saved any matched jobs yet. Go to Job Matches and click 'Save' on job listings to track them here!"
+              : "No jobs match your current search/filter."}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filteredJobs.map((item) => {
+            const currentStatusObj = STATUS_OPTIONS.find(s => s.id === item.status) || STATUS_OPTIONS[0];
+
+            return (
+              <div
+                key={item.id}
+                className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs hover:shadow-md transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
+              >
+                <div className="space-y-1.5 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
+                      {item.job_source_id || 'Portal'}
+                    </span>
+                    <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${currentStatusObj.color}`}>
+                      {currentStatusObj.label}
+                    </span>
+                  </div>
+
+                  <h3 className="text-base font-bold text-slate-900">
+                    {item.job_title || 'Untitled Job'}
+                  </h3>
+
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 font-medium">
+                    <div className="flex items-center gap-1">
+                      <Building2 className="w-3.5 h-3.5 text-slate-400" />
+                      <span>{item.job_company || 'Company'}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                      <span>{item.job_location || 'Location'}</span>
+                    </div>
+                    <div className="flex items-center gap-1 text-slate-400 text-[11px]">
+                      <Clock className="w-3 h-3" />
+                      <span>Saved on {new Date(item.created_at).toLocaleDateString()}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Actions & Status Dropdown */}
+                <div className="flex items-center gap-3 self-end md:self-center">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-semibold text-slate-500 hidden sm:inline">Status:</span>
+                    <select
+                      value={item.status}
+                      onChange={(e) => handleUpdateStatus(item.id, e.target.value)}
+                      className="px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 text-slate-700"
+                    >
+                      {STATUS_OPTIONS.map(opt => (
+                        <option key={opt.id} value={opt.id}>{opt.label}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <a
+                    href={item.job_url || '#'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => {
+                      if (item.status === 'saved') {
+                        handleUpdateStatus(item.id, 'applied');
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-1.5 rounded-lg transition-colors shadow-xs"
+                  >
+                    <span>Apply Now</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+
+                  <button
+                    onClick={() => handleDeleteSavedJob(item.id)}
+                    className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                    title="Remove from saved"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

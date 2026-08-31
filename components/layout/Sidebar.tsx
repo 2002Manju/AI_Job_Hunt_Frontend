@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { 
@@ -9,20 +10,51 @@ import {
   Sliders, 
   CheckSquare, 
   Settings, 
-  Bot 
+  Bot,
+  ShieldCheck,
+  Users
 } from 'lucide-react';
-
-const navigation = [
-  { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-  { name: 'Resume', href: '/resume', icon: FileText },
-  { name: 'Job Matches', href: '/jobs', icon: Briefcase },
-  { name: 'Preferences', href: '/preferences', icon: Sliders },
-  { name: 'Applications', href: '/applications', icon: CheckSquare },
-  { name: 'Settings', href: '/settings', icon: Settings },
-];
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    checkAdminRole();
+  }, []);
+
+  const checkAdminRole = async () => {
+    try {
+      const activeUserId = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
+      if (activeUserId) {
+        const res = await fetch('http://localhost:8000/api/v1/auth/users');
+        const users = await res.json();
+        if (Array.isArray(users)) {
+          const current = users.find((u: any) => u.id === activeUserId);
+          if (current && (current.is_admin || current.email === 'admin@jobhunt.ai')) {
+            setIsAdmin(true);
+          }
+        }
+      }
+    } catch (e) {
+      console.error("Failed to check admin role:", e);
+    }
+  };
+
+  const navigation = isAdmin ? [
+    // Dedicated System Admin Navigation Menu
+    { name: 'Admin Dashboard', href: '/admin', icon: ShieldCheck },
+    { name: 'Candidate Directory', href: '/admin', icon: Users },
+    { name: 'System Settings', href: '/settings', icon: Settings },
+  ] : [
+    // Candidate Normal Navigation Menu
+    { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+    { name: 'Resume', href: '/resume', icon: FileText },
+    { name: 'Job Matches', href: '/jobs', icon: Briefcase },
+    { name: 'Preferences', href: '/preferences', icon: Sliders },
+    { name: 'Applications', href: '/applications', icon: CheckSquare },
+    { name: 'Settings', href: '/settings', icon: Settings },
+  ];
 
   return (
     <aside className="w-64 bg-slate-900 text-white flex flex-col min-h-screen border-r border-slate-800">
@@ -33,14 +65,16 @@ export default function Sidebar() {
         </div>
         <div>
           <h1 className="font-bold text-lg leading-none text-slate-100">Job Hunt Agent</h1>
-          <span className="text-xs text-sky-400 font-medium">AI Autonomous Copilot</span>
+          <span className="text-xs text-sky-400 font-medium">
+            {isAdmin ? 'System Admin Portal' : 'AI Autonomous Copilot'}
+          </span>
         </div>
       </div>
 
       {/* Navigation Menu */}
       <nav className="flex-1 px-4 py-6 space-y-1.5">
         {navigation.map((item) => {
-          const isActive = pathname === item.href || (pathname === '/' && item.href === '/dashboard');
+          const isActive = pathname === item.href || (pathname === '/' && item.href === (isAdmin ? '/admin' : '/dashboard'));
           const Icon = item.icon;
           return (
             <Link
