@@ -15,7 +15,11 @@ interface DashboardStats {
     naukri: number;
     linkedin: number;
     indeed: number;
+    greenhouse?: number;
+    lever?: number;
+    wellfound?: number;
     foundit: number;
+    direct?: number;
   };
   api_usage?: {
     rapidapi_calls_used: number;
@@ -25,6 +29,8 @@ interface DashboardStats {
     linkedin_api_calls: number;
     indeed_api_calls: number;
     foundit_api_calls: number;
+    wellfound_calls?: number;
+    jsearch_api_calls?: number;
   };
   top_matches: Array<{
     match_id: string;
@@ -231,32 +237,56 @@ export default function DashboardPage() {
               <Database className="w-5 h-5 text-sky-600" />
               <h2 className="text-base font-bold text-slate-900">Portal Job Breakdown</h2>
             </div>
-            <span className="text-xs font-semibold text-slate-500">4 Active Portals</span>
+            <span className="text-xs font-semibold text-slate-500">8 Connected Sources</span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-emerald-50/60 border border-emerald-100 p-3 rounded-lg text-center">
-              <span className="text-xs font-bold text-emerald-800 uppercase block">Naukri</span>
-              <span className="text-xl font-extrabold text-emerald-900">{stats?.portal_counts?.naukri ?? 0}</span>
-              <span className="text-[10px] text-emerald-600 block">Listings</span>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div className="bg-sky-50/60 border border-sky-100 p-2.5 rounded-lg text-center">
+              <span className="text-[11px] font-bold text-sky-800 uppercase block">Naukri</span>
+              <span className="text-lg font-extrabold text-sky-900">{stats?.portal_counts?.naukri ?? 0}</span>
+              <span className="text-[9px] text-sky-600 block">Listings</span>
             </div>
 
-            <div className="bg-sky-50/60 border border-sky-100 p-3 rounded-lg text-center">
-              <span className="text-xs font-bold text-sky-800 uppercase block">LinkedIn</span>
-              <span className="text-xl font-extrabold text-sky-900">{stats?.portal_counts?.linkedin ?? 0}</span>
-              <span className="text-[10px] text-sky-600 block">Listings</span>
+            <div className="bg-blue-50/60 border border-blue-100 p-2.5 rounded-lg text-center">
+              <span className="text-[11px] font-bold text-blue-800 uppercase block">LinkedIn</span>
+              <span className="text-lg font-extrabold text-blue-900">{stats?.portal_counts?.linkedin ?? 0}</span>
+              <span className="text-[9px] text-blue-600 block">Listings</span>
             </div>
 
-            <div className="bg-purple-50/60 border border-purple-100 p-3 rounded-lg text-center">
-              <span className="text-xs font-bold text-purple-800 uppercase block">Indeed</span>
-              <span className="text-xl font-extrabold text-purple-900">{stats?.portal_counts?.indeed ?? 0}</span>
-              <span className="text-[10px] text-purple-600 block">Listings</span>
+            <div className="bg-indigo-50/60 border border-indigo-100 p-2.5 rounded-lg text-center">
+              <span className="text-[11px] font-bold text-indigo-800 uppercase block">Indeed</span>
+              <span className="text-lg font-extrabold text-indigo-900">{stats?.portal_counts?.indeed ?? 0}</span>
+              <span className="text-[9px] text-indigo-600 block">Listings</span>
             </div>
 
-            <div className="bg-rose-50/60 border border-rose-100 p-3 rounded-lg text-center">
-              <span className="text-xs font-bold text-rose-800 uppercase block">Foundit</span>
-              <span className="text-xl font-extrabold text-rose-900">{stats?.portal_counts?.foundit ?? 0}</span>
-              <span className="text-[10px] text-rose-600 block">Listings</span>
+            <div className="bg-rose-50/60 border border-rose-100 p-2.5 rounded-lg text-center">
+              <span className="text-[11px] font-bold text-rose-800 uppercase block">Foundit</span>
+              <span className="text-lg font-extrabold text-rose-900">{stats?.portal_counts?.foundit ?? 0}</span>
+              <span className="text-[9px] text-rose-600 block">Listings</span>
+            </div>
+
+            <div className="bg-emerald-50/60 border border-emerald-100 p-2.5 rounded-lg text-center">
+              <span className="text-[11px] font-bold text-emerald-800 uppercase block">Greenhouse</span>
+              <span className="text-lg font-extrabold text-emerald-900">{stats?.portal_counts?.greenhouse ?? 0}</span>
+              <span className="text-[9px] text-emerald-600 block">Listings</span>
+            </div>
+
+            <div className="bg-teal-50/60 border border-teal-100 p-2.5 rounded-lg text-center">
+              <span className="text-[11px] font-bold text-teal-800 uppercase block">Lever</span>
+              <span className="text-lg font-extrabold text-teal-900">{stats?.portal_counts?.lever ?? 0}</span>
+              <span className="text-[9px] text-teal-600 block">Listings</span>
+            </div>
+
+            <div className="bg-amber-50/60 border border-amber-100 p-2.5 rounded-lg text-center">
+              <span className="text-[11px] font-bold text-amber-800 uppercase block">Wellfound</span>
+              <span className="text-lg font-extrabold text-amber-900">{stats?.portal_counts?.wellfound ?? 0}</span>
+              <span className="text-[9px] text-amber-600 block">Startup Jobs</span>
+            </div>
+
+            <div className="bg-violet-50/60 border border-violet-100 p-2.5 rounded-lg text-center">
+              <span className="text-[11px] font-bold text-violet-800 uppercase block">Direct ATS</span>
+              <span className="text-lg font-extrabold text-violet-900">{stats?.portal_counts?.direct ?? 6}</span>
+              <span className="text-[9px] text-violet-600 block">Career Portals</span>
             </div>
           </div>
         </div>
@@ -291,20 +321,32 @@ export default function DashboardPage() {
 
             <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
               <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200/60 flex justify-between items-center">
-                <span className="text-slate-600 font-semibold">Naukri Calls:</span>
-                <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded text-[11px] border border-emerald-100">{stats?.api_usage?.naukri_api_calls ?? 0}</span>
+                <span className="text-slate-600 font-semibold text-xs">Naukri Calls:</span>
+                <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded text-xs border border-emerald-100">{stats?.api_usage?.naukri_api_calls ?? 0}</span>
               </div>
               <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200/60 flex justify-between items-center">
-                <span className="text-slate-600 font-semibold">LinkedIn Calls:</span>
-                <span className="font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded text-[11px] border border-sky-100">{stats?.api_usage?.linkedin_api_calls ?? 0}</span>
+                <span className="text-slate-600 font-semibold text-xs">LinkedIn Calls:</span>
+                <span className="font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded text-xs border border-sky-100">{stats?.api_usage?.linkedin_api_calls ?? 0}</span>
               </div>
               <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200/60 flex justify-between items-center">
-                <span className="text-slate-600 font-semibold">Indeed Calls:</span>
-                <span className="font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded text-[11px] border border-purple-100">{stats?.api_usage?.indeed_api_calls ?? 0}</span>
+                <span className="text-slate-600 font-semibold text-xs">Indeed (JSearch):</span>
+                <span className="font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded text-xs border border-purple-100">{stats?.api_usage?.indeed_api_calls ?? stats?.api_usage?.jsearch_api_calls ?? 0}</span>
               </div>
               <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200/60 flex justify-between items-center">
-                <span className="text-slate-600 font-semibold">Foundit Calls:</span>
-                <span className="font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded text-[11px] border border-rose-100">{stats?.api_usage?.foundit_api_calls ?? 0}</span>
+                <span className="text-slate-600 font-semibold text-xs">Foundit Calls:</span>
+                <span className="font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded text-xs border border-rose-100">{stats?.api_usage?.foundit_api_calls ?? 0}</span>
+              </div>
+            </div>
+
+            {/* Direct & ATS Free Connectors */}
+            <div className="p-2.5 bg-gradient-to-r from-emerald-50/80 via-teal-50/60 to-amber-50/80 border border-emerald-200/60 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs">
+              <div className="flex items-center space-x-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
+                <span className="font-bold text-slate-700 text-[11px]">Free ATS & Startup Connectors:</span>
+              </div>
+              <div className="flex items-center space-x-2">
+                <span className="bg-white/90 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded border border-amber-200 shadow-2xs">Wellfound: Unlimited Free</span>
+                <span className="bg-white/90 text-teal-800 text-[10px] font-bold px-2 py-0.5 rounded border border-teal-200 shadow-2xs">Greenhouse & Lever: Direct Free</span>
               </div>
             </div>
           </div>
