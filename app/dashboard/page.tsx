@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Briefcase, FileCheck, CheckCircle, Sliders, ArrowUpRight, Sparkles, Activity, RefreshCw, MapPin, BarChart3, Database, ShieldCheck, Send } from 'lucide-react';
+import { API_BASE_URL } from '@/lib/api';
 
 interface DashboardStats {
   kpi: {
@@ -67,8 +68,8 @@ export default function DashboardPage() {
     try {
       const activeUserId = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
       const url = activeUserId 
-        ? `http://localhost:8000/api/v1/dashboard/stats?user_id=${activeUserId}`
-        : 'http://localhost:8000/api/v1/dashboard/stats';
+        ? `${API_BASE_URL}/api/v1/dashboard/stats?user_id=${activeUserId}`
+        : `${API_BASE_URL}/api/v1/dashboard/stats`;
       const res = await fetch(url);
       const data = await res.json();
       if (data.status === 'success') {
@@ -106,7 +107,7 @@ export default function DashboardPage() {
     try {
       const activeUserId = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
       if (activeUserId) {
-        const uRes = await fetch('http://localhost:8000/api/v1/auth/users');
+        const uRes = await fetch(`${API_BASE_URL}/api/v1/auth/users`);
         const users = await uRes.json();
         if (Array.isArray(users)) {
           const current = users.find((u: any) => u.id === activeUserId);

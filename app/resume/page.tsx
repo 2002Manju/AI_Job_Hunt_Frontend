@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { FileText, Trash2, Calendar, HardDrive, RefreshCw, Sparkles, CheckCircle2, Briefcase, GraduationCap, UserCheck, AlertTriangle, X } from 'lucide-react';
 import ResumeUploadDropzone from '@/components/resume/ResumeUploadDropzone';
+import { API_BASE_URL } from '@/lib/api';
 
 interface ResumeItem {
   id: string;
@@ -52,7 +53,7 @@ export default function ResumePage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('http://localhost:8000/api/v1/resumes');
+      const res = await fetch(`${API_BASE_URL}/api/v1/resumes`);
       if (!res.ok) throw new Error('Failed to fetch uploaded resumes.');
       const data = await res.json();
       setResumes(data.items || []);
@@ -68,7 +69,7 @@ export default function ResumePage() {
 
   const fetchProfile = async () => {
     try {
-      const res = await fetch('http://localhost:8000/api/v1/profiles/me');
+      const res = await fetch(`${API_BASE_URL}/api/v1/profiles/me`);
       if (res.ok) {
         const data = await res.json();
         setProfile(data);
@@ -87,7 +88,7 @@ export default function ResumePage() {
     if (!selectedResume) return;
     setAnalyzing(true);
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/profiles/analyze/${selectedResume.id}`, {
+      const res = await fetch(`${API_BASE_URL}/api/v1/profiles/analyze/${selectedResume.id}`, {
         method: 'POST',
       });
       if (!res.ok) {
@@ -116,7 +117,7 @@ export default function ResumePage() {
 
     // 2. Perform API delete in background
     try {
-      await fetch(`http://localhost:8000/api/v1/resumes/${targetId}`, { method: 'DELETE' });
+      await fetch(`${API_BASE_URL}/api/v1/resumes/${targetId}`, { method: 'DELETE' });
     } catch (err) {
       console.error('Failed to delete resume on server:', err);
     }

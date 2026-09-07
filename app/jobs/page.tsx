@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Briefcase, Sparkles, Building2, MapPin, ExternalLink, RefreshCw, Check, Filter, Search, Bookmark, BookmarkCheck, CheckCircle2 } from 'lucide-react';
+import { API_BASE_URL } from '@/lib/api';
 
 interface ResumeItem {
   id: string;
@@ -57,7 +58,7 @@ export default function JobsPage() {
 
   const fetchSavedJobs = useCallback(async () => {
     try {
-      const res = await fetch('http://localhost:8000/api/v1/saved-jobs');
+      const res = await fetch(`${API_BASE_URL}/api/v1/saved-jobs`);
       const data = await res.json();
       if (data.items) {
         const map: Record<string, string> = {};
@@ -81,7 +82,7 @@ export default function JobsPage() {
     if (existingSavedId) {
       // Delete
       try {
-        await fetch(`http://localhost:8000/api/v1/saved-jobs/${existingSavedId}`, { method: 'DELETE' });
+        await fetch(`${API_BASE_URL}/api/v1/saved-jobs/${existingSavedId}`, { method: 'DELETE' });
         setSavedJobIds(prev => {
           const next = { ...prev };
           delete next[jobId];
@@ -93,7 +94,7 @@ export default function JobsPage() {
     } else {
       // Save
       try {
-        const res = await fetch('http://localhost:8000/api/v1/saved-jobs', {
+        const res = await fetch(`${API_BASE_URL}/api/v1/saved-jobs`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ job_id: jobId })
@@ -116,7 +117,7 @@ export default function JobsPage() {
 
   const fetchResumes = async () => {
     try {
-      const res = await fetch('http://localhost:8000/api/v1/resumes');
+      const res = await fetch(`${API_BASE_URL}/api/v1/resumes`);
       const data = await res.json();
       if (data.items && data.items.length > 0) {
         setResumes(data.items);
@@ -131,10 +132,10 @@ export default function JobsPage() {
     setLoading(true);
     try {
       // Step 1: Trigger the matching engine (calculate scores)
-      await fetch(`http://localhost:8000/api/v1/matching/calculate/${resumeId}`, { method: 'POST' });
+      await fetch(`${API_BASE_URL}/api/v1/matching/calculate/${resumeId}`, { method: 'POST' });
 
       // Step 2: Fetch the computed match results
-      const res = await fetch(`http://localhost:8000/api/v1/matching/results/${resumeId}`);
+      const res = await fetch(`${API_BASE_URL}/api/v1/matching/results/${resumeId}`);
       const data = await res.json();
       if (data.items) {
         setMatches(data.items);
@@ -150,8 +151,8 @@ export default function JobsPage() {
     setSyncing(true);
     try {
       const url = selectedPortal === 'all' 
-        ? 'http://localhost:8000/api/v1/jobs/sync' 
-        : `http://localhost:8000/api/v1/jobs/sync?source_id=${selectedPortal}`;
+        ? `${API_BASE_URL}/api/v1/jobs/sync` 
+        : `${API_BASE_URL}/api/v1/jobs/sync?source_id=${selectedPortal}`;
       await fetch(url, { method: 'POST' });
       if (activeResumeId) {
         await fetchMatches(activeResumeId);

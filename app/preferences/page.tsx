@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { Sliders, Save, Plus, X, CheckCircle2, ShieldAlert, DollarSign, MapPin, Briefcase, Building2, Sparkles, FileText, Tag, Trash2, Layers, BookmarkCheck, Edit3 } from 'lucide-react';
+import { API_BASE_URL } from '@/lib/api';
 
 interface ResumeItem {
   id: string;
@@ -81,7 +82,7 @@ export default function PreferencesPage() {
 
   const fetchResumes = async () => {
     try {
-      const res = await fetch('http://localhost:8000/api/v1/resumes');
+      const res = await fetch(`${API_BASE_URL}/api/v1/resumes`);
       if (res.ok) {
         const data = await res.json();
         setResumes(data.items || []);
@@ -99,7 +100,7 @@ export default function PreferencesPage() {
 
   const fetchSummaries = async () => {
     try {
-      const res = await fetch('http://localhost:8000/api/v1/preferences/all');
+      const res = await fetch(`${API_BASE_URL}/api/v1/preferences/all`);
       if (res.ok) {
         const data = await res.json();
         setSummaries(data || []);
@@ -112,7 +113,7 @@ export default function PreferencesPage() {
   const fetchPreferencesForResume = async (resId: string, presetName: string) => {
     setLoading(true);
     try {
-      let url = 'http://localhost:8000/api/v1/preferences?';
+      let url = `${API_BASE_URL}/api/v1/preferences?`;
       const params = new URLSearchParams();
       if (resId) params.append('resume_id', resId);
       if (presetName) params.append('preset_name', presetName);
@@ -166,7 +167,7 @@ export default function PreferencesPage() {
         active_resume_id: selectedResumeId || prefs.active_resume_id,
         preset_name: selectedPresetName || prefs.preset_name || 'Default Strategy'
       };
-      const res = await fetch('http://localhost:8000/api/v1/preferences', {
+      const res = await fetch(`${API_BASE_URL}/api/v1/preferences`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -190,7 +191,7 @@ export default function PreferencesPage() {
   const handleDeleteSummary = async (prefId: string, name: string) => {
     if (!confirm(`Are you sure you want to delete the strategy "${name}"?`)) return;
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/preferences/preset/${prefId}`, {
+      const res = await fetch(`${API_BASE_URL}/api/v1/preferences/preset/${prefId}`, {
         method: 'DELETE'
       });
       if (res.ok) {

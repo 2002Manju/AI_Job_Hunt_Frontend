@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Bell, Search, User, UserPlus, Check, ChevronDown, LogOut, KeyRound } from 'lucide-react';
+import { API_BASE_URL } from '@/lib/api';
 
 interface CandidateUser {
   id: string;
@@ -21,7 +22,7 @@ export default function Header() {
 
   const fetchUsers = async () => {
     try {
-      const res = await fetch('http://localhost:8000/api/v1/auth/users');
+      const res = await fetch(`${API_BASE_URL}/api/v1/auth/users`);
       const data = await res.json();
       if (Array.isArray(data) && data.length > 0) {
         setUsers(data);

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Cpu, Send, CheckCircle2, AlertCircle, RefreshCw, Bot, ExternalLink, Link2, Unlink, KeyRound, Eye, EyeOff, ShieldCheck, BarChart3 } from 'lucide-react';
+import { API_BASE_URL } from '@/lib/api';
 
 export default function SettingsPage() {
   const [testing, setTesting] = useState(false);
@@ -42,8 +43,8 @@ export default function SettingsPage() {
     try {
       const activeUserId = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
       const url = activeUserId
-        ? `http://localhost:8000/api/v1/auth/portal-usage?user_id=${activeUserId}`
-        : 'http://localhost:8000/api/v1/auth/portal-usage';
+        ? `${API_BASE_URL}/api/v1/auth/portal-usage?user_id=${activeUserId}`
+        : `${API_BASE_URL}/api/v1/auth/portal-usage`;
       const res = await fetch(url);
       if (res.ok) {
         const data = await res.json();
@@ -60,7 +61,7 @@ export default function SettingsPage() {
     try {
       const activeUserId = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
       const keyToTest = rapidApiKeyInput.trim() || undefined;
-      const res = await fetch('http://localhost:8000/api/v1/auth/rapidapi-key/test-portals', {
+      const res = await fetch(`${API_BASE_URL}/api/v1/auth/rapidapi-key/test-portals`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user_id: activeUserId, rapidapi_key: keyToTest })
@@ -83,8 +84,8 @@ export default function SettingsPage() {
     try {
       const activeUserId = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
       const url = activeUserId
-        ? `http://localhost:8000/api/v1/auth/rapidapi-key?user_id=${activeUserId}`
-        : 'http://localhost:8000/api/v1/auth/rapidapi-key';
+        ? `${API_BASE_URL}/api/v1/auth/rapidapi-key?user_id=${activeUserId}`
+        : `${API_BASE_URL}/api/v1/auth/rapidapi-key`;
       const res = await fetch(url);
       if (res.ok) {
         const data = await res.json();
@@ -101,7 +102,7 @@ export default function SettingsPage() {
     setRapidApiMessage(null);
     try {
       const activeUserId = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
-      const res = await fetch('http://localhost:8000/api/v1/auth/rapidapi-key', {
+      const res = await fetch(`${API_BASE_URL}/api/v1/auth/rapidapi-key`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -130,8 +131,8 @@ export default function SettingsPage() {
     try {
       const activeUserId = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
       const url = activeUserId
-        ? `http://localhost:8000/api/v1/auth/rapidapi-key?user_id=${activeUserId}`
-        : 'http://localhost:8000/api/v1/auth/rapidapi-key';
+        ? `${API_BASE_URL}/api/v1/auth/rapidapi-key?user_id=${activeUserId}`
+        : `${API_BASE_URL}/api/v1/auth/rapidapi-key`;
       const res = await fetch(url, { method: 'DELETE' });
       if (res.ok) {
         setRapidApiStatus({ configured: false, masked_key: null });
@@ -148,7 +149,7 @@ export default function SettingsPage() {
     try {
       const activeUserId = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
       if (!activeUserId) return;
-      const res = await fetch(`http://localhost:8000/api/v1/notifications/telegram/status?user_id=${activeUserId}`);
+      const res = await fetch(`${API_BASE_URL}/api/v1/notifications/telegram/status?user_id=${activeUserId}`);
       const data = await res.json();
       if (data.chat_id) {
         setConnectedChatId(data.chat_id);
@@ -163,7 +164,7 @@ export default function SettingsPage() {
     if (!activeUserId || !chatIdInput.trim()) return;
     setLinking(true);
     try {
-      const res = await fetch('http://localhost:8000/api/v1/notifications/telegram/link', {
+      const res = await fetch(`${API_BASE_URL}/api/v1/notifications/telegram/link`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user_id: activeUserId, chat_id: chatIdInput.trim() })
@@ -187,7 +188,7 @@ export default function SettingsPage() {
     const activeUserId = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
     if (!activeUserId) return;
     try {
-      const res = await fetch('http://localhost:8000/api/v1/notifications/telegram/unlink', {
+      const res = await fetch(`${API_BASE_URL}/api/v1/notifications/telegram/unlink`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user_id: activeUserId })
@@ -205,7 +206,7 @@ export default function SettingsPage() {
     setTesting(true);
     setStatusMessage(null);
     try {
-      const res = await fetch('http://localhost:8000/api/v1/notifications/test', {
+      const res = await fetch(`${API_BASE_URL}/api/v1/notifications/test`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({})

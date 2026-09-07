@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Briefcase, Building2, MapPin, ExternalLink, Trash2, CheckCircle, Clock, Search, BookmarkCheck, FileText } from 'lucide-react';
+import { API_BASE_URL } from '@/lib/api';
 
 interface SavedJob {
   id: string;
@@ -39,7 +40,7 @@ export default function ApplicationsPage() {
   const fetchSavedJobs = async () => {
     setLoading(true);
     try {
-      const res = await fetch('http://localhost:8000/api/v1/saved-jobs');
+      const res = await fetch(`${API_BASE_URL}/api/v1/saved-jobs`);
       const data = await res.json();
       if (data.items) {
         setSavedJobs(data.items);
@@ -53,7 +54,7 @@ export default function ApplicationsPage() {
 
   const handleUpdateStatus = async (id: string, newStatus: string) => {
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/saved-jobs/${id}`, {
+      const res = await fetch(`${API_BASE_URL}/api/v1/saved-jobs/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus })
@@ -68,7 +69,7 @@ export default function ApplicationsPage() {
 
   const handleDeleteSavedJob = async (id: string) => {
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/saved-jobs/${id}`, {
+      const res = await fetch(`${API_BASE_URL}/api/v1/saved-jobs/${id}`, {
         method: 'DELETE'
       });
       if (res.ok) {

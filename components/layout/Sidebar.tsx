@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Users
 } from 'lucide-react';
+import { API_BASE_URL } from '@/lib/api';
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -27,7 +28,7 @@ export default function Sidebar() {
     try {
       const activeUserId = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
       if (activeUserId) {
-        const res = await fetch('http://localhost:8000/api/v1/auth/users');
+        const res = await fetch(`${API_BASE_URL}/api/v1/auth/users`);
         const users = await res.json();
         if (Array.isArray(users)) {
           const current = users.find((u: any) => u.id === activeUserId);

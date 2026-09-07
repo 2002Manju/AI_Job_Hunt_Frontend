@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ShieldCheck, Lock, Mail, ArrowRight, Bot, KeyRound } from 'lucide-react';
+import { API_BASE_URL } from '@/lib/api';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -17,7 +18,7 @@ export default function AdminLoginPage() {
     setError('');
 
     try {
-      const res = await fetch('http://localhost:8000/api/v1/auth/login', {
+      const res = await fetch(`${API_BASE_URL}/api/v1/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
@@ -36,7 +37,7 @@ export default function AdminLoginPage() {
       }
     } catch (err: any) {
       if (err.message === 'Failed to fetch') {
-        setError('Unable to connect to backend server. Please verify backend is running on http://localhost:8000.');
+        setError(`Unable to connect to backend server at ${API_BASE_URL}.`);
       } else {
         setError(err.message || 'Invalid admin credentials.');
       }

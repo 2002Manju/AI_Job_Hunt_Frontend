@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from 'react';
 import { UploadCloud, FileText, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { API_BASE_URL } from '@/lib/api';
 
 interface ResumeUploadDropzoneProps {
   onUploadSuccess: () => void;
@@ -35,7 +36,7 @@ export default function ResumeUploadDropzone({ onUploadSuccess }: ResumeUploadDr
       const formData = new FormData();
       formData.append('file', file);
 
-      const response = await fetch('http://localhost:8000/api/v1/resumes/upload', {
+      const response = await fetch(`${API_BASE_URL}/api/v1/resumes/upload`, {
         method: 'POST',
         body: formData,
       });

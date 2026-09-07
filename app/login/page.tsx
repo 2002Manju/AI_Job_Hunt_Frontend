@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { User, Lock, Mail, ArrowRight, Sparkles, CheckCircle2, Bot, ShieldCheck, Briefcase, Zap } from 'lucide-react';
+import { API_BASE_URL } from '@/lib/api';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -19,8 +20,8 @@ export default function LoginPage() {
     setError('');
 
     const endpoint = isSignUp 
-      ? 'http://localhost:8000/api/v1/auth/signup' 
-      : 'http://localhost:8000/api/v1/auth/login';
+      ? `${API_BASE_URL}/api/v1/auth/signup` 
+      : `${API_BASE_URL}/api/v1/auth/login`;
 
     const payload = isSignUp 
       ? { name, email, password } 

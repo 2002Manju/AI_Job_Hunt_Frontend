@@ -34,6 +34,7 @@ import {
   Filter,
   Globe
 } from 'lucide-react';
+import { API_BASE_URL } from '@/lib/api';
 
 interface CandidateDetail {
   id: string;
@@ -175,7 +176,7 @@ export default function AdminDashboardPage() {
   const fetchAdminAnalytics = async () => {
     setLoading(true);
     try {
-      const res = await fetch('http://localhost:8000/api/v1/admin/analytics');
+      const res = await fetch(`${API_BASE_URL}/api/v1/admin/analytics`);
       const json = await res.json();
       setData(json);
     } catch (e) {
@@ -198,7 +199,7 @@ export default function AdminDashboardPage() {
     setCardModalLoading(true);
     try {
       const endpoint = type === 'resumes' ? '/resumes' : type === 'jobs' ? '/jobs?limit=250' : type === 'matches' ? '/matches?limit=150' : '/applications?limit=150';
-      const res = await fetch(`http://localhost:8000/api/v1/admin${endpoint}`);
+      const res = await fetch(`${API_BASE_URL}/api/v1/admin${endpoint}`);
       if (res.ok) {
         const json = await res.json();
         setCardModalData(json);
@@ -231,7 +232,7 @@ export default function AdminDashboardPage() {
     setAdminRapidApiKeySuccess('');
     setAdminRapidApiKeyError('');
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/admin/users/${selectedCandidate.id}/rapidapi-key`, {
+      const res = await fetch(`${API_BASE_URL}/api/v1/admin/users/${selectedCandidate.id}/rapidapi-key`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ rapidapi_key: newKey })
@@ -259,7 +260,7 @@ export default function AdminDashboardPage() {
   const handleAdminResetPassword = async () => {
     if (!selectedCandidate || !newPassword.trim()) return;
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/admin/users/${selectedCandidate.id}/reset-password`, {
+      const res = await fetch(`${API_BASE_URL}/api/v1/admin/users/${selectedCandidate.id}/reset-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ new_password: newPassword.trim() })
@@ -279,7 +280,7 @@ export default function AdminDashboardPage() {
   const handleAdminUpdateQuota = async () => {
     if (!selectedCandidate) return;
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/admin/users/${selectedCandidate.id}/quota`, {
+      const res = await fetch(`${API_BASE_URL}/api/v1/admin/users/${selectedCandidate.id}/quota`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ api_quota_limit: newQuota })
@@ -302,7 +303,7 @@ export default function AdminDashboardPage() {
       return;
     }
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/admin/users/${userId}`, {
+      const res = await fetch(`${API_BASE_URL}/api/v1/admin/users/${userId}`, {
         method: 'DELETE'
       });
       if (res.ok) {
@@ -1159,7 +1160,7 @@ export default function AdminDashboardPage() {
               </div>
               <div className="flex items-center gap-2">
                 <a
-                  href={`http://localhost:8000/api/v1/resumes/${viewingResumeFile.id}/file?download=true`}
+                  href={`${API_BASE_URL}/api/v1/resumes/${viewingResumeFile.id}/file?download=true`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg transition-colors shadow-xs"
@@ -1178,7 +1179,7 @@ export default function AdminDashboardPage() {
             </div>
             <div className="flex-1 bg-slate-100 p-3">
               <iframe
-                src={`http://localhost:8000/api/v1/resumes/${viewingResumeFile.id}/file?preview=1`}
+                src={`${API_BASE_URL}/api/v1/resumes/${viewingResumeFile.id}/file?preview=1`}
                 className="w-full h-full rounded-xl border border-slate-300 bg-white shadow-inner"
                 title="Resume Document Preview"
               />
