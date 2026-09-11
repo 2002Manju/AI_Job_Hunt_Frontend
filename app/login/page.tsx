@@ -2,22 +2,48 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { User, Lock, Mail, ArrowRight, Sparkles, CheckCircle2, Bot, ShieldCheck, Briefcase, Zap } from 'lucide-react';
+import { User, Lock, Mail, ArrowRight, Sparkles, CheckCircle2, Bot, ShieldCheck, RefreshCw, KeyRound } from 'lucide-react';
 import { API_BASE_URL } from '@/lib/api';
 
 export default function LoginPage() {
   const router = useRouter();
   const [isSignUp, setIsSignUp] = useState(false);
+  const [isReset, setIsReset] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
+    setSuccessMsg('');
+
+    if (isReset) {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/v1/auth/reset-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, new_password: newPassword || 'password123' })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed to reset password.");
+
+        setSuccessMsg(data.message || "Password updated successfully! You can now log in.");
+        setIsReset(false);
+        setIsSignUp(false);
+        setPassword(newPassword || 'password123');
+      } catch (err: any) {
+        setError(err.message || 'Reset password failed.');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
 
     const endpoint = isSignUp 
       ? `${API_BASE_URL}/api/v1/auth/signup` 
@@ -121,12 +147,16 @@ export default function LoginPage() {
         <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl space-y-6">
           <div className="space-y-2 text-center lg:text-left">
             <h3 className="text-2xl font-black text-white tracking-tight">
-              {isSignUp ? 'Create Candidate Account' : 'Sign In to Your Account'}
+              {isReset 
+                ? 'Reset Account Password' 
+                : (isSignUp ? 'Create Candidate Account' : 'Sign In to Your Account')}
             </h3>
             <p className="text-xs text-slate-400">
-              {isSignUp 
-                ? 'Enter your name, email, and password to set up your profile' 
-                : 'Enter your email ID and password to access your job matches'}
+              {isReset 
+                ? 'Enter your candidate email and desired new password to update your account' 
+                : (isSignUp 
+                    ? 'Enter your name, email, and password to set up your profile' 
+                    : 'Enter your email ID and password to access your job matches')}
             </p>
           </div>
 
@@ -136,8 +166,14 @@ export default function LoginPage() {
             </div>
           )}
 
+          {successMsg && (
+            <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs p-3.5 rounded-xl font-medium">
+              {successMsg}
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-4">
-            {isSignUp && (
+            {isSignUp && !isReset && (
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-300 flex items-center gap-1">
                   <span>Candidate Full Name</span>
@@ -150,7 +186,7 @@ export default function LoginPage() {
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Manjunath Itagi"
+                    placeholder="e.g. Alex Johnson"
                     className="w-full pl-10 pr-4 py-2.5 text-xs bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-slate-200 placeholder-slate-600"
                   />
                 </div>
@@ -175,46 +211,100 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-300 flex items-center gap-1">
-                <span>Password</span>
-                <span className="text-rose-500">*</span>
-              </label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Create your secure password"
-                  className="w-full pl-10 pr-4 py-2.5 text-xs bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-slate-200 placeholder-slate-600"
-                />
+            {isReset ? (
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-300 flex items-center gap-1">
+                  <span>New Password</span>
+                  <span className="text-rose-500">*</span>
+                </label>
+                <div className="relative">
+                  <KeyRound className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="password"
+                    required
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="Enter your new password"
+                    className="w-full pl-10 pr-4 py-2.5 text-xs bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-slate-200 placeholder-slate-600"
+                  />
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-slate-300 flex items-center gap-1">
+                    <span>Password</span>
+                    <span className="text-rose-500">*</span>
+                  </label>
+                  {!isSignUp && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsReset(true);
+                        setIsSignUp(false);
+                        setError('');
+                        setSuccessMsg('');
+                      }}
+                      className="text-[11px] font-semibold text-sky-400 hover:text-sky-300 transition-colors"
+                    >
+                      Forgot / Reset Password?
+                    </button>
+                  )}
+                </div>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    className="w-full pl-10 pr-4 py-2.5 text-xs bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-slate-200 placeholder-slate-600"
+                  />
+                </div>
+              </div>
+            )}
 
             <button
               type="submit"
               disabled={loading}
               className="w-full py-3 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-bold transition-all shadow-lg shadow-sky-600/20 flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
             >
-              <span>{loading ? 'Authenticating...' : (isSignUp ? 'Create Candidate Account' : 'Sign In to Dashboard')}</span>
+              <span>
+                {loading 
+                  ? 'Processing...' 
+                  : (isReset ? 'Reset & Update Password' : (isSignUp ? 'Create Candidate Account' : 'Sign In to Dashboard'))}
+              </span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
 
-          <div className="pt-4 border-t border-slate-800 text-center">
-            <button
-              onClick={() => {
-                setIsSignUp(!isSignUp);
-                setError('');
-              }}
-              className="text-xs font-semibold text-sky-400 hover:text-sky-300 transition-colors"
-            >
-              {isSignUp 
-                ? 'Already have an account? Sign In' 
-                : "Don't have a candidate account? Register Here"}
-            </button>
+          <div className="pt-4 border-t border-slate-800 text-center space-y-2">
+            {isReset ? (
+              <button
+                onClick={() => {
+                  setIsReset(false);
+                  setIsSignUp(false);
+                  setError('');
+                }}
+                className="text-xs font-semibold text-sky-400 hover:text-sky-300 transition-colors"
+              >
+                Back to Sign In
+              </button>
+            ) : (
+              <button
+                onClick={() => {
+                  setIsSignUp(!isSignUp);
+                  setIsReset(false);
+                  setError('');
+                }}
+                className="text-xs font-semibold text-sky-400 hover:text-sky-300 transition-colors"
+              >
+                {isSignUp 
+                  ? 'Already have an account? Sign In' 
+                  : "Don't have a candidate account? Register Here"}
+              </button>
+            )}
           </div>
         </div>
       </div>
