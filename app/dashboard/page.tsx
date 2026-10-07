@@ -66,11 +66,7 @@ export default function DashboardPage() {
   const fetchStats = async () => {
     setLoading(true);
     try {
-      const activeUserId = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
-      const url = activeUserId 
-        ? `${API_BASE_URL}/api/v1/dashboard/stats?user_id=${activeUserId}`
-        : `${API_BASE_URL}/api/v1/dashboard/stats`;
-      const res = await fetch(url);
+      const res = await fetch(`${API_BASE_URL}/api/v1/dashboard/stats`);
       const data = await res.json();
       if (data.status === 'success') {
         setStats({
@@ -105,16 +101,12 @@ export default function DashboardPage() {
 
   const checkRoleAndFetch = async () => {
     try {
-      const activeUserId = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
-      if (activeUserId) {
-        const uRes = await fetch(`${API_BASE_URL}/api/v1/auth/users`);
-        const users = await uRes.json();
-        if (Array.isArray(users)) {
-          const current = users.find((u: any) => u.id === activeUserId);
-          if (current && (current.is_admin || current.email === 'admin@jobhunt.ai')) {
-            window.location.href = '/admin';
-            return;
-          }
+      const uRes = await fetch(`${API_BASE_URL}/api/v1/auth/me`);
+      if (uRes.ok) {
+        const current = await uRes.json();
+        if (current.is_admin) {
+          window.location.href = '/admin';
+          return;
         }
       }
     } catch (e) {

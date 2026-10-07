@@ -26,15 +26,11 @@ export default function Sidebar() {
 
   const checkAdminRole = async () => {
     try {
-      const activeUserId = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
-      if (activeUserId) {
-        const res = await fetch(`${API_BASE_URL}/api/v1/auth/users`);
-        const users = await res.json();
-        if (Array.isArray(users)) {
-          const current = users.find((u: any) => u.id === activeUserId);
-          if (current && (current.is_admin || current.email === 'admin@jobhunt.ai')) {
-            setIsAdmin(true);
-          }
+      const res = await fetch(`${API_BASE_URL}/api/v1/auth/me`);
+      if (res.ok) {
+        const current = await res.json();
+        if (current.is_admin) {
+          setIsAdmin(true);
         }
       }
     } catch (e) {

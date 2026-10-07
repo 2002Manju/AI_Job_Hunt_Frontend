@@ -41,11 +41,7 @@ export default function SettingsPage() {
 
   const fetchPortalUsage = async () => {
     try {
-      const activeUserId = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
-      const url = activeUserId
-        ? `${API_BASE_URL}/api/v1/auth/portal-usage?user_id=${activeUserId}`
-        : `${API_BASE_URL}/api/v1/auth/portal-usage`;
-      const res = await fetch(url);
+      const res = await fetch(`${API_BASE_URL}/api/v1/auth/portal-usage`);
       if (res.ok) {
         const data = await res.json();
         setPortalUsage(data);
@@ -59,12 +55,11 @@ export default function SettingsPage() {
     setCheckingPortals(true);
     setRapidApiMessage(null);
     try {
-      const activeUserId = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
       const keyToTest = rapidApiKeyInput.trim() || undefined;
       const res = await fetch(`${API_BASE_URL}/api/v1/auth/rapidapi-key/test-portals`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user_id: activeUserId, rapidapi_key: keyToTest })
+        body: JSON.stringify({ rapidapi_key: keyToTest })
       });
       const data = await res.json();
       if (res.ok && data.portals) {
@@ -82,11 +77,7 @@ export default function SettingsPage() {
 
   const fetchRapidApiStatus = async () => {
     try {
-      const activeUserId = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
-      const url = activeUserId
-        ? `${API_BASE_URL}/api/v1/auth/rapidapi-key?user_id=${activeUserId}`
-        : `${API_BASE_URL}/api/v1/auth/rapidapi-key`;
-      const res = await fetch(url);
+      const res = await fetch(`${API_BASE_URL}/api/v1/auth/rapidapi-key`);
       if (res.ok) {
         const data = await res.json();
         setRapidApiStatus(data);
@@ -101,14 +92,10 @@ export default function SettingsPage() {
     setSavingRapidApiKey(true);
     setRapidApiMessage(null);
     try {
-      const activeUserId = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
       const res = await fetch(`${API_BASE_URL}/api/v1/auth/rapidapi-key`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          user_id: activeUserId,
-          rapidapi_key: rapidApiKeyInput.trim()
-        })
+        body: JSON.stringify({ rapidapi_key: rapidApiKeyInput.trim() })
       });
       const data = await res.json();
       if (res.ok) {
@@ -129,11 +116,7 @@ export default function SettingsPage() {
     setDeletingRapidApiKey(true);
     setRapidApiMessage(null);
     try {
-      const activeUserId = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
-      const url = activeUserId
-        ? `${API_BASE_URL}/api/v1/auth/rapidapi-key?user_id=${activeUserId}`
-        : `${API_BASE_URL}/api/v1/auth/rapidapi-key`;
-      const res = await fetch(url, { method: 'DELETE' });
+      const res = await fetch(`${API_BASE_URL}/api/v1/auth/rapidapi-key`, { method: 'DELETE' });
       if (res.ok) {
         setRapidApiStatus({ configured: false, masked_key: null });
         setRapidApiMessage({ type: 'success', text: 'Reverted to system default RapidAPI key.' });
@@ -147,9 +130,7 @@ export default function SettingsPage() {
 
   const fetchTelegramStatus = async () => {
     try {
-      const activeUserId = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
-      if (!activeUserId) return;
-      const res = await fetch(`${API_BASE_URL}/api/v1/notifications/telegram/status?user_id=${activeUserId}`);
+      const res = await fetch(`${API_BASE_URL}/api/v1/notifications/telegram/status`);
       const data = await res.json();
       if (data.chat_id) {
         setConnectedChatId(data.chat_id);
@@ -160,14 +141,13 @@ export default function SettingsPage() {
   };
 
   const handleLinkChatId = async () => {
-    const activeUserId = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
-    if (!activeUserId || !chatIdInput.trim()) return;
+    if (!chatIdInput.trim()) return;
     setLinking(true);
     try {
       const res = await fetch(`${API_BASE_URL}/api/v1/notifications/telegram/link`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user_id: activeUserId, chat_id: chatIdInput.trim() })
+        body: JSON.stringify({ chat_id: chatIdInput.trim() })
       });
       const data = await res.json();
       if (res.ok) {
@@ -185,13 +165,11 @@ export default function SettingsPage() {
   };
 
   const handleUnlinkChatId = async () => {
-    const activeUserId = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
-    if (!activeUserId) return;
     try {
       const res = await fetch(`${API_BASE_URL}/api/v1/notifications/telegram/unlink`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user_id: activeUserId })
+        body: JSON.stringify({})
       });
       if (res.ok) {
         setConnectedChatId(null);
