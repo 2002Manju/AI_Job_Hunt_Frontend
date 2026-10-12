@@ -125,14 +125,14 @@ export default function ResumePage() {
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12 relative">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Resume & Profile AI Analyst</h1>
-          <p className="text-sm text-slate-500">Upload resumes and run autonomous AI extraction for candidate profiles</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Resume & Profile AI Analyst</h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">Upload resumes and run autonomous AI extraction for candidate profiles</p>
         </div>
         <button
           onClick={fetchResumes}
-          className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-lg hover:bg-slate-50 transition-colors shadow-sm"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-3.5 py-2 rounded-xl hover:bg-slate-50 transition-colors shadow-2xs"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -200,8 +200,8 @@ export default function ResumePage() {
         </div>
 
         {/* Right Column: Extracted Plain Text & Action */}
-        <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <FileText className="w-4 h-4 text-sky-600" />
               Extracted Plain Text Preview
@@ -210,7 +210,7 @@ export default function ResumePage() {
               <button
                 onClick={handleAnalyzeAI}
                 disabled={analyzing}
-                className="flex items-center gap-2 bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow transition-all disabled:opacity-50"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xs transition-all disabled:opacity-50"
               >
                 <Sparkles className={`w-3.5 h-3.5 ${analyzing ? 'animate-spin' : ''}`} />
                 {analyzing ? 'Analyzing with AI...' : 'Analyze Resume with AI'}

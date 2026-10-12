@@ -230,14 +230,14 @@ export default function PreferencesPage() {
   return (
     <div className="space-y-6 max-w-5xl mx-auto pb-16">
       {/* Top Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Job Search Preferences</h1>
-          <p className="text-sm text-slate-500">Manage multiple saved preference strategies tagged per resume</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Job Search Preferences</h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">Manage multiple saved preference strategies tagged per resume</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           {savedSuccess && (
-            <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg animate-fade-in">
+            <span className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl animate-fade-in">
               <CheckCircle2 className="w-3.5 h-3.5" />
               Saved & Synced!
             </span>
@@ -245,7 +245,7 @@ export default function PreferencesPage() {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center gap-2 bg-sky-600 hover:bg-sky-700 text-white px-5 py-2 rounded-lg text-sm font-semibold transition-all shadow-sm disabled:opacity-50"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 bg-sky-600 hover:bg-sky-700 text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-xs disabled:opacity-50"
           >
             <Save className={`w-4 h-4 ${saving ? 'animate-spin' : ''}`} />
             <span>{saving ? 'Saving...' : 'Save Preferences'}</span>

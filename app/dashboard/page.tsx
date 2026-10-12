@@ -122,44 +122,44 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Job Hunt Control Center</h1>
-          <p className="text-sm text-slate-500">Autonomous multi-portal job search & AI matching status</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Job Hunt Control Center</h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">Autonomous multi-portal job search & AI matching status</p>
         </div>
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <button
             onClick={fetchStats}
             disabled={loading}
-            className="inline-flex items-center space-x-2 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center space-x-2 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
           </button>
           <Link
             href="/jobs"
-            className="inline-flex items-center space-x-2 bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-xs"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center space-x-2 bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-xs"
           >
             <span>View All Matches</span>
-            <ArrowUpRight className="w-4 h-4" />
+            <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
         </div>
       </div>
 
       {/* Telegram Bot One-Click Alert Banner */}
-      <div className="bg-gradient-to-r from-sky-900 via-slate-900 to-sky-950 p-5 rounded-2xl border border-sky-800/60 shadow-md text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative overflow-hidden">
-        <div className="flex items-center space-x-3.5 z-10">
-          <div className="p-3 bg-sky-500/20 text-sky-400 rounded-xl border border-sky-400/30">
-            <Send className="w-6 h-6" />
+      <div className="bg-gradient-to-r from-sky-900 via-slate-900 to-sky-950 p-4 sm:p-5 rounded-2xl border border-sky-800/60 shadow-md text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative overflow-hidden">
+        <div className="flex items-start sm:items-center space-x-3.5 z-10">
+          <div className="p-2.5 sm:p-3 bg-sky-500/20 text-sky-400 rounded-xl border border-sky-400/30 shrink-0">
+            <Send className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
           <div>
-            <div className="flex items-center space-x-2">
-              <h3 className="font-bold text-base text-slate-100">Telegram Instant Job Alerts</h3>
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <h3 className="font-bold text-sm sm:text-base text-slate-100">Telegram Instant Job Alerts</h3>
               <span className="text-[10px] font-bold bg-sky-500/30 text-sky-300 border border-sky-400/40 px-2 py-0.5 rounded-full">
                 Bot: @jobsignal_ai_bot
               </span>
             </div>
-            <p className="text-xs text-slate-300 mt-0.5">
+            <p className="text-xs text-slate-300 mt-1">
               Receive high-matching job alerts directly on your Telegram phone app tailored to your resume skills
             </p>
           </div>
@@ -170,7 +170,7 @@ export default function DashboardPage() {
             href="https://t.me/jobsignal_ai_bot"
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full md:w-auto inline-flex items-center justify-center space-x-2 bg-sky-500 hover:bg-sky-400 text-white font-bold px-4 py-2 rounded-xl text-xs transition-all shadow-md shadow-sky-500/20"
+            className="w-full md:w-auto inline-flex items-center justify-center space-x-2 bg-sky-500 hover:bg-sky-400 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-all shadow-md shadow-sky-500/20"
           >
             <Send className="w-3.5 h-3.5" />
             <span>Connect & Join Bot on Telegram</span>
@@ -178,45 +178,45 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* KPI Metrics Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex items-center space-x-4">
-          <div className="p-3 bg-sky-50 text-sky-600 rounded-lg">
-            <FileCheck className="w-6 h-6" />
+      {/* KPI Metrics Grid (2x2 on mobile, 4 columns on desktop) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center space-x-3 sm:space-x-4">
+          <div className="p-2.5 sm:p-3 bg-sky-50 text-sky-600 rounded-xl shrink-0">
+            <FileCheck className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
-          <div>
-            <p className="text-xs font-medium text-slate-500">Uploaded Resumes</p>
-            <p className="text-2xl font-bold text-slate-900">{stats?.kpi.total_resumes ?? 0}</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex items-center space-x-4">
-          <div className="p-3 bg-emerald-50 text-emerald-600 rounded-lg">
-            <Briefcase className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-xs font-medium text-slate-500">Ingested Live Jobs</p>
-            <p className="text-2xl font-bold text-slate-900">{stats?.kpi.total_jobs ?? 0}</p>
+          <div className="min-w-0">
+            <p className="text-[11px] sm:text-xs font-medium text-slate-500 truncate">Uploaded Resumes</p>
+            <p className="text-lg sm:text-2xl font-bold text-slate-900">{stats?.kpi.total_resumes ?? 0}</p>
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex items-center space-x-4">
-          <div className="p-3 bg-indigo-50 text-indigo-600 rounded-lg">
-            <CheckCircle className="w-6 h-6" />
+        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center space-x-3 sm:space-x-4">
+          <div className="p-2.5 sm:p-3 bg-emerald-50 text-emerald-600 rounded-xl shrink-0">
+            <Briefcase className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
-          <div>
-            <p className="text-xs font-medium text-slate-500">High Matches (&ge;75%)</p>
-            <p className="text-2xl font-bold text-slate-900">{stats?.kpi.high_matches ?? 0}</p>
+          <div className="min-w-0">
+            <p className="text-[11px] sm:text-xs font-medium text-slate-500 truncate">Ingested Live Jobs</p>
+            <p className="text-lg sm:text-2xl font-bold text-slate-900">{stats?.kpi.total_jobs ?? 0}</p>
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex items-center space-x-4">
-          <div className="p-3 bg-purple-50 text-purple-600 rounded-lg">
-            <Sliders className="w-6 h-6" />
+        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center space-x-3 sm:space-x-4">
+          <div className="p-2.5 sm:p-3 bg-indigo-50 text-indigo-600 rounded-xl shrink-0">
+            <CheckCircle className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
-          <div>
-            <p className="text-xs font-medium text-slate-500">Active Presets</p>
-            <p className="text-2xl font-bold text-slate-900">{stats?.kpi.active_preferences ?? 0}</p>
+          <div className="min-w-0">
+            <p className="text-[11px] sm:text-xs font-medium text-slate-500 truncate">High Matches (&ge;75%)</p>
+            <p className="text-lg sm:text-2xl font-bold text-slate-900">{stats?.kpi.high_matches ?? 0}</p>
+          </div>
+        </div>
+
+        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center space-x-3 sm:space-x-4">
+          <div className="p-2.5 sm:p-3 bg-purple-50 text-purple-600 rounded-xl shrink-0">
+            <Sliders className="w-5 h-5 sm:w-6 sm:h-6" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[11px] sm:text-xs font-medium text-slate-500 truncate">Active Presets</p>
+            <p className="text-lg sm:text-2xl font-bold text-slate-900">{stats?.kpi.active_preferences ?? 0}</p>
           </div>
         </div>
       </div>
