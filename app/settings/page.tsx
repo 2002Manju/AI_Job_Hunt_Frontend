@@ -553,10 +553,10 @@ export default function SettingsPage() {
         <div className="space-y-4 pt-2">
           <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
             <span className="text-xs font-bold text-slate-800 block">
-              Step 2: Copy Your Account's RapidAPI Key & Paste Below:
+              Step 2: Copy Your Account&apos;s RapidAPI Key &amp; Paste Below:
             </span>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Find your <span className="font-mono font-bold text-slate-800">X-RapidAPI-Key</span> on any of the subscribed API pages above (under "Header Parameters") or in your RapidAPI Developer Dashboard, paste it here, and click <b>Verify & Save Key</b>.
+              Find your <span className="font-mono font-bold text-slate-800">X-RapidAPI-Key</span> on any of the subscribed API pages above (under &quot;Header Parameters&quot;) or in your RapidAPI Developer Dashboard, paste it here, and click <b>Verify &amp; Save Key</b>.
             </p>
 
             <div className="flex gap-2">

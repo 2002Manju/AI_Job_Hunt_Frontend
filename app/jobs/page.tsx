@@ -317,7 +317,7 @@ export default function JobsPage() {
           <Briefcase className="w-12 h-12 text-slate-300 mx-auto" />
           <h3 className="text-base font-semibold text-slate-800">No Job Matches Found for Selected Portal Filter</h3>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            Try selecting <strong>"All Portals"</strong> or click <strong>"Fetch & Sync Jobs"</strong> to fetch fresh listings from {selectedPortal.toUpperCase()}!
+            Try selecting <strong>&quot;All Portals&quot;</strong> or click <strong>&quot;Fetch &amp; Sync Jobs&quot;</strong> to fetch fresh listings from {selectedPortal.toUpperCase()}!
           </p>
         </div>
       ) : (

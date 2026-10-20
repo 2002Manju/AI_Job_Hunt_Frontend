@@ -28,7 +28,7 @@ export default function LoginPage() {
         const res = await fetch(`${API_BASE_URL}/api/v1/auth/reset-password`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, new_password: newPassword || 'password123' })
+          body: JSON.stringify({ current_password: password, new_password: newPassword })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Failed to reset password.");
@@ -36,7 +36,7 @@ export default function LoginPage() {
         setSuccessMsg(data.message || "Password updated successfully! You can now log in.");
         setIsReset(false);
         setIsSignUp(false);
-        setPassword(newPassword || 'password123');
+        setPassword('');
       } catch (err: any) {
         setError(err.message || 'Reset password failed.');
       } finally {
@@ -148,12 +148,12 @@ export default function LoginPage() {
           <div className="space-y-2 text-center lg:text-left">
             <h3 className="text-2xl font-black text-white tracking-tight">
               {isReset 
-                ? 'Reset Account Password' 
+                ? 'Change Account Password'
                 : (isSignUp ? 'Create Candidate Account' : 'Sign In to Your Account')}
             </h3>
             <p className="text-xs text-slate-400">
               {isReset 
-                ? 'Enter your candidate email and desired new password to update your account' 
+                ? 'You must be signed in and confirm your current password'
                 : (isSignUp 
                     ? 'Enter your name, email, and password to set up your profile' 
                     : 'Enter your email ID and password to access your job matches')}
@@ -193,7 +193,7 @@ export default function LoginPage() {
               </div>
             )}
 
-            <div className="space-y-1.5">
+            {!isReset && <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-300 flex items-center gap-1">
                 <span>Candidate Email ID</span>
                 <span className="text-rose-500">*</span>
@@ -209,24 +209,44 @@ export default function LoginPage() {
                   className="w-full pl-10 pr-4 py-2.5 text-xs bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-slate-200 placeholder-slate-600"
                 />
               </div>
-            </div>
+            </div>}
 
             {isReset ? (
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-300 flex items-center gap-1">
-                  <span>New Password</span>
-                  <span className="text-rose-500">*</span>
-                </label>
-                <div className="relative">
-                  <KeyRound className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="password"
-                    required
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Enter your new password"
-                    className="w-full pl-10 pr-4 py-2.5 text-xs bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-slate-200 placeholder-slate-600"
-                  />
+              <div className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-300 flex items-center gap-1">
+                    <span>Current Password</span>
+                    <span className="text-rose-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="password"
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Confirm your current password"
+                      className="w-full pl-10 pr-4 py-2.5 text-xs bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-slate-200 placeholder-slate-600"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-300 flex items-center gap-1">
+                    <span>New Password</span>
+                    <span className="text-rose-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <KeyRound className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="password"
+                      required
+                      minLength={8}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="At least 8 characters"
+                      className="w-full pl-10 pr-4 py-2.5 text-xs bg-slate-950 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-slate-200 placeholder-slate-600"
+                    />
+                  </div>
                 </div>
               </div>
             ) : (
@@ -247,7 +267,7 @@ export default function LoginPage() {
                       }}
                       className="text-[11px] font-semibold text-sky-400 hover:text-sky-300 transition-colors"
                     >
-                      Forgot / Reset Password?
+                      Change Password
                     </button>
                   )}
                 </div>
@@ -256,6 +276,7 @@ export default function LoginPage() {
                   <input
                     type="password"
                     required
+                    minLength={isSignUp ? 8 : undefined}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
@@ -273,7 +294,7 @@ export default function LoginPage() {
               <span>
                 {loading 
                   ? 'Processing...' 
-                  : (isReset ? 'Reset & Update Password' : (isSignUp ? 'Create Candidate Account' : 'Sign In to Dashboard'))}
+                  : (isReset ? 'Change Password' : (isSignUp ? 'Create Candidate Account' : 'Sign In to Dashboard'))}
               </span>
               <ArrowRight className="w-4 h-4" />
             </button>

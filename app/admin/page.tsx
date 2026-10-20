@@ -53,10 +53,8 @@ interface CandidateDetail {
   saved_jobs_count: number;
   api_requests_estimated: number;
   api_quota_limit: number;
-  raw_password?: string;
   rapidapi_key_configured?: boolean;
   masked_rapidapi_key?: string;
-  full_rapidapi_key?: string;
   resume_ids?: string[];
   portal_usage?: {
     jsearch?: number;
@@ -677,7 +675,7 @@ export default function AdminDashboardPage() {
                       <div className="flex items-center gap-2">
                         <span className="text-xs text-slate-500 font-medium">Current Password:</span>
                         <span className="font-mono font-bold text-slate-900 text-sm tracking-wider">
-                          {showCandPassword ? (selectedCandidate.raw_password || 'password123') : '••••••••••••'}
+                          Passwords are securely hashed and cannot be viewed
                         </span>
                       </div>
                       <div className="flex items-center gap-1">
@@ -692,8 +690,7 @@ export default function AdminDashboardPage() {
                         <button
                           type="button"
                           onClick={() => {
-                            navigator.clipboard.writeText(selectedCandidate.raw_password || 'password123');
-                            alert('Password copied to clipboard!');
+                            alert('Passwords are securely hashed and cannot be copied. Use Reset Password to issue a new one.');
                           }}
                           className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-200 rounded-lg transition-colors"
                           title="Copy password"
@@ -724,14 +721,15 @@ export default function AdminDashboardPage() {
                     <div className="flex gap-2">
                       <input
                         type="text"
+                        minLength={8}
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
-                        placeholder="Enter new password (min 4 characters)..."
+                        placeholder="Enter new password (min 8 characters)..."
                         className="flex-1 px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900 font-mono text-slate-800"
                       />
                       <button
                         onClick={handleAdminResetPassword}
-                        disabled={!newPassword.trim()}
+                        disabled={newPassword.trim().length < 8}
                         className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg transition-colors disabled:opacity-50"
                       >
                         Set Password
@@ -809,7 +807,7 @@ export default function AdminDashboardPage() {
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-mono font-bold text-xs text-slate-800 break-all">
                           {selectedCandidate.rapidapi_key_configured
-                            ? (showCandFullKey ? (selectedCandidate.full_rapidapi_key || selectedCandidate.masked_rapidapi_key) : selectedCandidate.masked_rapidapi_key)
+                            ? selectedCandidate.masked_rapidapi_key
                             : 'Using System Shared Default'}
                         </span>
                         {selectedCandidate.rapidapi_key_configured && (
@@ -825,10 +823,7 @@ export default function AdminDashboardPage() {
                             <button
                               type="button"
                               onClick={() => {
-                                if (selectedCandidate.full_rapidapi_key) {
-                                  navigator.clipboard.writeText(selectedCandidate.full_rapidapi_key);
-                                  alert('Full RapidAPI Key copied to clipboard!');
-                                }
+                                alert('Stored API keys are masked and cannot be copied. Enter a replacement key below if needed.');
                               }}
                               className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-200 rounded-lg transition-colors"
                               title="Copy full key"
@@ -841,7 +836,7 @@ export default function AdminDashboardPage() {
                     </div>
 
                     <p className="text-xs text-slate-600 leading-relaxed">
-                      Assign or edit the RapidAPI key for <span className="font-mono font-bold text-slate-900">{selectedCandidate.email}</span>. Automated 3x daily job searches and Telegram alerts will exclusively consume this candidate's personal quota.
+                      Assign or edit the RapidAPI key for <span className="font-mono font-bold text-slate-900">{selectedCandidate.email}</span>. Automated 3x daily job searches and Telegram alerts will exclusively consume this candidate&apos;s personal quota.
                     </p>
 
                     {adminRapidApiKeySuccess && (

@@ -337,7 +337,7 @@ export default function PreferencesPage() {
 
         {activeResumeObj && (
           <div className="pt-2 flex items-center justify-between text-xs text-slate-300 border-t border-slate-800">
-            <span>Editing Strategy: <strong className="text-indigo-300 font-bold">"{selectedPresetName}"</strong> Tagged to: <strong className="text-white font-semibold">📄 {activeResumeObj.filename}</strong></span>
+            <span>Editing Strategy: <strong className="text-indigo-300 font-bold">&quot;{selectedPresetName}&quot;</strong> Tagged to: <strong className="text-white font-semibold">📄 {activeResumeObj.filename}</strong></span>
           </div>
         )}
       </div>
